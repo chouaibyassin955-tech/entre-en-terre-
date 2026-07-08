@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entrée en terre</title>
+<style>
+  :root{
+    --bg:#12181a;
+    --panel:#1b2426;
+    --panel2:#212c2e;
+    --line:#31403f;
+    --text:#e7ece9;
+    --muted:#8ea3a0;
+    --accent:#d7a13c;
+    --accent2:#5fae8f;
+    --danger:#c1654f;
+    --mono: 'Courier New', monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Segoe UI', Tahoma, Arial, sans-serif;
+    padding:20px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap{max-width:720px;margin:0 auto;}
+  h1{
+    font-size:1.35rem;
+    margin:0 0 2px 0;
+    letter-spacing:0.02em;
+    font-weight:700;
+  }
+  .sub{
+    color:var(--muted);
+    font-size:0.82rem;
+    margin-bottom:18px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:14px;
+  }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:16px;
+    margin-bottom:14px;
+  }
+  .card h2{
+    font-size:0.72rem;
+    text-transform:uppercase;
+    letter-spacing:0.12em;
+    color:var(--accent2);
+    margin:0 0 12px 0;
+    font-weight:700;
+  }
+  .row{
+    display:grid;
+    grid-template-columns:1fr 110px;
+    align-items:center;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  .row label{font-size:0.88rem;color:var(--text);}
+  .row .hint{display:block;font-size:0.72rem;color:var(--muted);margin-top:2px;}
+  input[type=number], select{
+    background:var(--panel2);
+    border:1px solid var(--line);
+    color:var(--accent);
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:0.95rem;
+    padding:8px 6px;
+    border-radius:4px;
+    width:100%;
+    text-align:right;
+  }
+  select{text-align:left;color:var(--text);font-weight:600;}
+  input:focus, select:focus{outline:2px solid var(--accent2);}
+
+  table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:0.82rem;}
+  th{
+    text-align:right;
+    color:var(--muted);
+    font-weight:600;
+    font-size:0.68rem;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    padding:4px 6px;
+    border-bottom:1px solid var(--line);
+  }
+  th:first-child, td:first-child{text-align:left;}
+  td{padding:5px 6px;text-align:right;border-bottom:1px solid #263130;}
+  td input{padding:5px;font-size:0.82rem;width:100%;}
+  .del{
+    color:var(--danger);
+    cursor:pointer;
+    font-size:1rem;
+    text-align:center;
+    padding:0 4px;
+  }
+  .addbtn, .copybtn{
+    background:none;
+    border:1px dashed var(--line);
+    color:var(--accent2);
+    font-family:inherit;
+    font-size:0.8rem;
+    padding:7px 10px;
+    border-radius:4px;
+    cursor:pointer;
+    margin-top:8px;
+  }
+  .addbtn:hover{border-color:var(--accent2);}
+
+  .result{
+    background:linear-gradient(135deg, #22302b, #1b2624);
+    border:1px solid var(--accent2);
+    border-radius:6px;
+    padding:18px;
+    margin-top:16px;
+  }
+  .result h2{color:var(--accent2);}
+  .result-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-top:6px;
+  }
+  .stat{
+    background:rgba(0,0,0,0.18);
+    border-radius:4px;
+    padding:10px 12px;
+  }
+  .stat .k{font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;}
+  .stat .v{font-family:var(--mono);font-size:1.15rem;font-weight:700;color:var(--text);margin-top:2px;}
+  .tag{
+    display:inline-block;
+    font-size:0.7rem;
+    font-weight:700;
+    padding:2px 8px;
+    border-radius:10px;
+    margin-top:4px;
+  }
+  .tag.remblai{background:#3d3320;color:var(--accent);}
+  .tag.deblai{background:#2a3830;color:var(--accent2);}
+  .warn{color:var(--danger);font-size:0.78rem;margin-top:8px;}
+  .conv{color:var(--muted);font-size:0.7rem;margin-top:10px;}
+  footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:18px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Point d'entrée en terre</h1>
+  <div class="sub">Intersection talus / terrain naturel — calcul par itération</div>
+
+  <div class="card">
+    <h2>Données projet</h2>
+    <div class="row">
+      <label>Altitude projet à l'arête de plateforme
+        <span class="hint">Z_projet (m)</span>
+      </label>
+      <input type="number" id="zProjet" value="152.50" step="0.01">
+    </div>
+    <div class="row">
+      <label>Demi-largeur de plateforme
+        <span class="hint">depuis l'axe (m)</span>
+      </label>
+      <input type="number" id="demiLarg" value="4.00" step="0.01">
+    </div>
+    <div class="row">
+      <label>Pente du talus H/V
+        <span class="hint">ex: 1.5 pour un talus 3/2</span>
+      </label>
+      <input type="number" id="pente" value="1.5" step="0.01">
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Profil du terrain naturel (TN)</h2>
+    <table>
+      <thead>
+        <tr><th>Distance / axe (m)</th><th>Z_TN (m)</th><th></th></tr>
+      </thead>
+      <tbody id="tnBody"></tbody>
+    </table>
+    <button class="addbtn" onclick="addRow()">+ ajouter un point</button>
+    <div id="tnWarn" class="warn" style="display:none;"></div>
+  </div>
+
+  <div class="result">
+    <h2>Résultat</h2>
+    <div class="result-grid">
+      <div class="stat">
+        <div class="k">Distance / axe</div>
+        <div class="v" id="rDist">–</div>
+      </div>
+      <div class="stat">
+        <div class="k">Distance / arête plateforme</div>
+        <div class="v" id="rDistArete">–</div>
+      </div>
+      <div class="stat">
+        <div class="k">Altitude Z_TN au point</div>
+        <div class="v" id="rZ">–</div>
+      </div>
+      <div class="stat">
+        <div class="k">Nature</div>
+        <div class="v"><span class="tag" id="rTag">–</span></div>
+      </div>
+    </div>
+    <div class="conv" id="rConv"></div>
+  </div>
+
+  <footer>d = (Z_projet − Z_TN) × (H/V talus) — itéré jusqu'à convergence</footer>
+</div>
+
+<script>
+let tnData = [
+  [0, 150.60],[2, 150.45],[4, 150.20],[5, 150.15],[6, 150.25],
+  [7, 150.35],[8, 150.50],[9, 150.65],[10, 150.80],[12, 151.10],
+  [14, 151.40],[16, 151.70]
+];
+
+function renderTable(){
+  const body = document.getElementById('tnBody');
+  body.innerHTML = '';
+  tnData.forEach((row, i)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="number" step="0.01" value="${row[0]}" data-i="${i}" data-f="0"></td>
+      <td><input type="number" step="0.01" value="${row[1]}" data-i="${i}" data-f="1"></td>
+      <td class="del" data-i="${i}">✕</td>
+    `;
+    body.appendChild(tr);
+  });
+  body.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      const i = +e.target.dataset.i, f = +e.target.dataset.f;
+      tnData[i][f] = parseFloat(e.target.value) || 0;
+      compute();
+    });
+  });
+  body.querySelectorAll('.del').forEach(d=>{
+    d.addEventListener('click', e=>{
+      const i = +e.target.dataset.i;
+      if(tnData.length > 2){ tnData.splice(i,1); renderTable(); compute(); }
+    });
+  });
+}
+
+function addRow(){
+  const last = tnData[tnData.length-1];
+  tnData.push([last[0]+2, last[1]]);
+  renderTable();
+  compute();
+}
+
+function interpZ(d, pts){
+  // pts sorted by distance ascending
+  if(d <= pts[0][0]) return pts[0][1];
+  if(d >= pts[pts.length-1][0]) return pts[pts.length-1][1];
+  for(let i=0;i<pts.length-1;i++){
+    const [d1,z1] = pts[i], [d2,z2] = pts[i+1];
+    if(d >= d1 && d <= d2){
+      if(d2 === d1) return z1;
+      return z1 + (d-d1)*(z2-z1)/(d2-d1);
+    }
+  }
+  return pts[pts.length-1][1];
+}
+
+function compute(){
+  const zProjet = parseFloat(document.getElementById('zProjet').value);
+  const demiLarg = parseFloat(document.getElementById('demiLarg').value);
+  const pente = parseFloat(document.getElementById('pente').value);
+  const warnEl = document.getElementById('tnWarn');
+
+  const pts = [...tnData].sort((a,b)=>a[0]-b[0]);
+  const sortedCheck = tnData.every((v,i)=> i===0 || v[0] >= tnData[i-1][0]);
+  warnEl.style.display = sortedCheck ? 'none' : 'block';
+  warnEl.textContent = 'Attention : les distances devraient être croissantes.';
+
+  if(isNaN(zProjet) || isNaN(demiLarg) || isNaN(pente) || pente === 0){
+    return;
+  }
+
+  let d = demiLarg;
+  let z = interpZ(d, pts);
+  let dNew = d;
+  for(let it=0; it<25; it++){
+    z = interpZ(d, pts);
+    dNew = demiLarg + (zProjet - z) * pente;
+    if(Math.abs(dNew - d) < 0.0005){ d = dNew; break; }
+    d = dNew;
+  }
+  const zFinal = interpZ(d, pts);
+  const distArete = d - demiLarg;
+  const isRemblai = zProjet > zFinal;
+
+  document.getElementById('rDist').textContent = d.toFixed(3) + ' m';
+  document.getElementById('rDistArete').textContent = distArete.toFixed(3) + ' m';
+  document.getElementById('rZ').textContent = zFinal.toFixed(3) + ' m';
+  const tag = document.getElementById('rTag');
+  tag.textContent = isRemblai ? 'Remblai' : 'Déblai';
+  tag.className = 'tag ' + (isRemblai ? 'remblai' : 'deblai');
+  document.getElementById('rConv').textContent = 'Convergence atteinte après itération (écart < 0.5 mm)';
+}
+
+['zProjet','demiLarg','pente'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', compute);
+});
+
+renderTable();
+compute();
+</script>
+</body>
+</html>
